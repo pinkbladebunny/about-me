@@ -1,0 +1,459 @@
+<!--
+hui: a flexible navigation and about page by pouthongwon
+- don't modify, delete, or move the credit
+- enjoy!
+credits:
+- icons from solar icons (find more at https://solar-icons.gitlab.io/i/icons-list)
+- light/dark toggle by @mournstera
+- tumblr controls on click by @seyche
+- tooltips by atomiks
+- fonts from google fonts
+- (modified) timeline tutorial can be found at https://www.w3schools.com/howto/howto_css_timeline.asp
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hui: navigation page</title>
+
+    <!-- google fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,700;1,700&family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+
+    <!-- jquery for tooltips -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+
+    <!-- light/dark by @mournstera -->
+    <script>
+        const storedTheme = localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        if (storedTheme) {
+            document.documentElement.setAttribute("data-theme", storedTheme);
+        }
+    </script>
+
+    <!-- styles -->
+    <style type="text/css">
+        :root {
+            --ff-text: 'Rethink Sans', sans-serif;
+            --ff-heading: 'Poppins', sans-serif;
+            --fs-400: 0.9rem;
+            --sidebar: 12rem;
+        }
+
+        html[data-theme="light"] {
+            --light-mode: none;
+            --dark-mode: flex;
+            --clr-background: #f0f0f0;
+            --clr-content: #fff;
+            --clr-text: #000;
+            --clr-links: #202020;
+            --clr-accent: #e8b9c0;
+            --clr-borders: #d3d3d3;
+            --rgba-shadow: 211, 211, 211;
+        }
+
+        html[data-theme="dark"] {
+            --light-mode: flex;
+            --dark-mode: none;
+            --clr-background: #191919;
+            --clr-content: #212121;
+            --clr-text: #fff;
+            --clr-links: #eee;
+            --clr-accent: #e8b9c0;
+            --clr-borders: #505050;
+            --rgba-shadow: 43, 43, 43;
+        }
+        
+        iframe.tmblr-iframe {
+            transform: scale(0.75) translate(-1.4rem, 0.3rem);
+            filter: invert(100%);
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--clr-background);
+            font-size: var(--fs-400);
+            color: var(--clr-text);
+            font-family: var(--ff-text);
+            line-height: 1.5;
+        }
+
+        a {
+            color: var(--clr-links);
+            text-decoration: none;
+            transition: 0.5s ease-in-out;
+        }
+
+        a:hover {
+            color: var(--clr-accent);
+        }
+
+        h1, h2, p {
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2 {
+            font-family: var(--ff-heading);
+        }
+
+        h1 { font-size: calc(var(--fs-400) + 0.4rem); }
+        h2 { font-size: calc(var(--fs-400) + 0.2rem); }
+
+        p + p { margin-top: 0.6rem; }
+
+        button {
+            background: inherit;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .light-mode { display: var(--light-mode); }
+        .dark-mode { display: var(--dark-mode); }
+
+        .button-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: grid;
+            gap: 10px;
+        }
+
+        .button-container button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem;
+            border: 1px solid var(--clr-borders);
+            border-radius: 0.4rem;
+        }
+
+        .toggle {
+            background: var(--clr-accent);
+            color: var(--clr-background);
+        }
+
+        .controls {
+            background: var(--clr-text);
+            color: var(--clr-background);
+            transition: 0.7s ease-in-out;
+        }
+
+        .controls:hover {
+            background: var(--clr-content);
+            color: var(--clr-accent);
+        }
+
+        .wrapper {
+            max-width: 800px;
+            padding: 1rem 2rem;
+            background: var(--clr-content);
+            margin: 1rem auto;
+            display: grid;
+            grid-template-areas: 'sidebar content' 'links links';
+            grid-template-columns: var(--sidebar) calc(1fr - var(--sidebar));
+            gap: 0.5rem;
+            align-items: start;
+            box-shadow: 0 0 8px 8px rgba(var(--rgba-shadow), 0.8);
+        }
+
+        aside {
+            padding-block: 1rem;
+            grid-area: sidebar;
+            max-width: var(--sidebar);
+            top: 0;
+            left: 0;
+            position: sticky;
+        }
+
+        aside .desc p {
+            padding: 1rem;
+            border: 1px solid var(--clr-borders);
+            background: var(--clr-background);
+            border-radius: 0.4rem;
+        }
+
+        aside .side-img {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .timeline {
+            position: relative;
+            grid-area: content;
+            padding: 1rem;
+        }
+
+        .timeline::after {
+            content: '';
+            width: 4px;
+            background: var(--clr-borders);
+            top: 0;
+            bottom: 0;
+            position: absolute;
+        }
+
+        .tags-container {
+            background: var(--clr-background);
+            border: 1px solid var(--clr-borders);
+            position: relative;
+            left: 2rem;
+            padding: 1rem;
+            max-width: calc(1fr - var(--sidebar));
+            margin-bottom: 2rem;
+        }
+
+        .tags-container::before {
+            content: '';
+            width: 15px;
+            height: 15px;
+            background: var(--clr-accent);
+            border-radius: 50%;
+            position: absolute;
+            left: -2.4rem;
+            margin-top: 0.3rem;
+            z-index: 1;
+        }
+
+        .tags-title { padding-bottom: 0.5rem; }
+
+        .tags-inner { border-top: 1px solid var(--clr-borders); padding-top: 0.5rem; }
+
+        .tags-inner p:first-child { padding-top: 0.5rem; }
+
+        .tags-grid {
+            padding-top: 0.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .tags-grid .stat {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            list-style: none;
+            border-bottom: 1px solid var(--clr-borders);
+            padding-block: 0.5rem;
+        }
+
+        .tags-grid .col { flex-direction: column; flex: 1; }
+
+        .stat .solar-icons { font-size: calc(var(--fs-400) + 0.1rem); }
+
+        .tags-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+
+        .tags-links a { border-bottom: 1px solid var(--clr-borders); padding: 0.5rem; transition: 0.5s ease-in-out; }
+
+        .tags-links a:hover { border-bottom: 1px solid var(--clr-accent); color: var(--clr-accent); }
+
+        .links {
+            bottom: 0;
+            grid-column: 1 / -1;
+            position: sticky;
+            background: var(--clr-content);
+            grid-area: links;
+            padding-top: 1rem;
+            border-top: 1px solid var(--clr-borders);
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .credit a {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            border-radius: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem;
+            border: 1px solid var(--clr-borders);
+            background: var(--clr-text);
+            color: var(--clr-background);
+            transition: 0.7s ease-in-out;
+        }
+
+        .credit a:hover { color: var(--clr-accent); }
+
+        .tippy-tooltip.custom-theme {
+            background-color: var(--clr-text);
+            color: var(--clr-background);
+            text-align: center;
+            margin-block: 0.75rem;
+        }
+
+        .tippy-tooltip.custom-theme .tippy-svg-arrow { fill: var(--clr-text); }
+    </style>
+</head>
+<body>
+
+<div class="button-container">
+    <button class="controls" title="tumblr controls">
+        <i class="solar-icons" stroke="2" icon-name="sliders-horizontal"></i>
+    </button>
+
+    <button class="toggle">
+        <span class="light-mode" title="turn on the lights">
+            <i class="solar-icons" stroke="2" icon-name="sun-2"></i>
+        </span>
+
+        <span class="dark-mode" title="turn off the lights">
+            <i class="solar-icons" stroke="2" icon-name="moon-stars"></i>
+        </span>
+    </button>
+</div>
+
+<main class="wrapper">
+
+<aside>
+    <img src="https://i.pinimg.com/736x/4a/53/55/4a53551897a8b7151e8409b03d389cd3.jpg" class="side-img"/>
+    <h1>oh, you're finally awake...</h1>
+    <div class="desc">
+        <p>welcome to my tiny corner. i didn't expect you to be here.</p>
+    </div>
+</aside>
+
+<div class="timeline">
+    <!-- stats -->
+    <div class="tags-container">
+        <div class="tags-title">
+            <h2><span class="solar-icons" stroke="2" icon-name="notif-unread-2"></span> stats</h2>
+        </div>
+        <div class="tags-inner">
+            <div class="tags-grid">
+                <div class="col">
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="user-1"></i></span> <text>v,vee,bunny</text></li>
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="question-circle"></i></span> <text>she/her</text></li>
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="heart-1"></i></span> <text>5'2</text></li>
+                </div>
+                <div class="col">
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="thumbs-up"></i></span> <text>(*ᴗ͈ˬᴗ͈) pink ♡ games ♡ cute</text></li>
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="thumbs-down"></i></span> <text>(=_=;) bugs ♡ magenta ♡ dirt</text></li>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- biography -->
+    <div class="tags-container">
+        <div class="tags-title">
+            <h2><i class="solar-icons" stroke="2" icon-name="info-circle"></i> biography</h2>
+        </div>
+        <div class="tags-inner">
+            <p>i get way too into books, anime, and all the little details in games and shows. i love thinking about worlds, characters, and stories, and i spend a lot of time quietly exploring new obsessions.</p>
+            <p>sharing my thoughts and little discoveries here feels like the best kind of escape.</p>
+        </div>
+    </div>
+
+    <!-- updates -->
+    <div class="tags-container">
+        <div class="tags-title">
+            <h2><i class="solar-icons" stroke="2" icon-name="bell-1"></i> updates</h2>
+        </div>
+        <div class="tags-inner">
+            <div class="tags-grid">
+                <div class="col">
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="tv"></i></span> <text>anime: demon slayer, MY love STORY!!, precure, kimetsu no yaiba, my dress-up darling, one piece</text></li>
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="book-closed-2"></i></span> <text>gaming: valorant, league of legends, hogwarts legacy, skyrim, tiny bookshop, fields of mistria</text></li>
+                </div>
+                <div class="col">
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="headphones-1"></i></span> <text>manwha: selfish romance, tears on a withered flower, ex-love review, operation: true love, trapped in a soap opera, singles' royal</text></li>
+                    <li class="stat"><span class="stat-icon"><i class="solar-icons" stroke="2" icon-name="bell-1"></i></span> <text>crush ???</text></li>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- tags -->
+    <div class="tags-container">
+        <div class="tags-title">
+            <h2><i class="solar-icons" stroke="2" icon-name="hashtag"></i> tags tba</h2>
+        </div>
+        <div class="tags-inner">
+            <div class="tags-links">
+                <a href="/">tag #1</a>
+                <a href="/">tag #2</a>
+                <a href="/">tag #3</a>
+                <a href="/">tag #4</a>
+                <a href="/">tag #5</a>
+                <a href="/">very long tag #6</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="links">
+    <div class="left-l">
+        <a href="/">index</a>
+        <a href="/ask">askbox</a>
+        <a href="/archive">archive</a>
+        <a href="http://tumblr.com/">dashboard</a>
+    </div>
+    <div class="right-l">
+        <a href="/">link 1</a>
+        <a href="/">link 2</a>
+        <a href="/">link 3</a>
+    </div>
+</div>
+
+<div class="credit">
+    <a href="http://pouthongwon.tumblr.com" title="page by pouthongwon">
+        <i class="solar-icons" stroke="2" icon-name="face-blep"></i>
+    </a>
+</div>
+
+<script src="https://unpkg.com/popper.js@1"></script>
+<script src="https://unpkg.com/tippy.js@5/dist/tippy-bundle.iife.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/tippy.js@5/dist/svg-arrow.css" />
+
+<script>
+const themeToggleButtons = document.querySelectorAll(".toggle");
+themeToggleButtons.forEach((btn) => {
+   btn.addEventListener("click", function () {
+       document.documentElement.classList.add("theme-transition");
+       let currentTheme = document.documentElement.getAttribute("data-theme");
+       let targetTheme = (currentTheme === "light") ? "dark" : "light";
+       window.setTimeout(() => { document.documentElement.classList.remove("theme-transition"); }, 50);
+       document.documentElement.setAttribute("data-theme", targetTheme);
+       localStorage.setItem("theme", targetTheme);
+   });
+});
+
+$(document).ready(function(){
+  $('.controls').click(function(){
+      $('iframe.tmblr-iframe').toggleClass('active');
+  });
+});
+
+tippy('[title]', {
+   theme: 'custom',
+   arrow: tippy.roundArrow,
+   followCursor: true,
+   zIndex: 9999999999,
+   maxWidth: 300,
+   content(reference) {
+     const title = reference.getAttribute('title');
+     reference.removeAttribute('title');
+     return title;
+   },
+});
+</script>
+</body>
